@@ -1,0 +1,51 @@
+errors:
+  dongle_not_found: "dongle non trovato"
+  headset_off: "cuffia spenta o non collegata"
+  no_reply: "nessuna risposta dalla cuffia"
+  hid: "errore HID: %{error}"
+
+status:
+  pending: "G435: lettura in corso…"
+  ok: "G435: %{percent}% (%{millivolts} mV)"
+  error: "G435: %{error}"
+
+combos:
+  mute_mic: "Mute microfono: Mute, pressione breve"
+  sidetone: "Sidetone (senti la tua voce) on/off: Mute, doppia pressione"
+  sidetone_level: "Livello sidetone: Mute + Volume +/-"
+  max_volume_100: "Volume max 100 dB: tieni Mute + Volume + per 3 s"
+  max_volume_85: "Volume max 85 dB: tieni Mute + Volume - per 3 s"
+  battery_led: "Batteria sul LED: Power, pressione breve"
+  lightspeed_bluetooth: "LIGHTSPEED ↔ Bluetooth: tieni Mute per 3 s"
+  bluetooth_pairing: "Abbinamento Bluetooth: tieni Power + Mute per 3 s"
+  power: "Accendi / spegni: tieni Power 1,5 s / 3 s"
+
+menu:
+  headset_commands: "Comandi della cuffia"
+  refresh_now: "Aggiorna ora"
+  autostart: "Avvio automatico"
+  quit: "Esci"
+
+tray:
+  create_failed: "impossibile creare l'icona nella tray: %{error}"
+
+autostart:
+  home_unset: "HOME non impostata"
+  comment: "Batteria Logitech G435"
+  failed: "avvio automatico: %{error}"
+
+cli:
+  usage: |-
+    g435-tray: icona nella tray con la batteria della Logitech G435 (LIGHTSPEED)
+
+    Uso: g435-tray [opzioni]
+      --once            legge la batteria una volta, la stampa ed esce
+      --interval <min>  minuti tra una lettura e l'altra (default 15)
+      -h, --help        mostra questo aiuto
+
+    Le letture automatiche aspettano che la cuffia non stia riproducendo audio
+    (al massimo 30 minuti), perché ogni lettura ferma audio e microfono per circa 0,6 secondi.
+
+    Variabile G435_DEBUG=1 per stampare il traffico HID su stderr.
+  interval_error: "--interval richiede un numero di minuti > 0"
+  unknown_option: "opzione sconosciuta: %{option}"

@@ -1,0 +1,51 @@
+errors:
+  dongle_not_found: "dongle not found"
+  headset_off: "headset off or not connected"
+  no_reply: "no reply from headset"
+  hid: "HID error: %{error}"
+
+status:
+  pending: "G435: reading…"
+  ok: "G435: %{percent}% (%{millivolts} mV)"
+  error: "G435: %{error}"
+
+combos:
+  mute_mic: "Mute microphone: Mute, short press"
+  sidetone: "Sidetone (hear your voice) on/off: Mute, double press"
+  sidetone_level: "Sidetone level: Mute + Volume +/-"
+  max_volume_100: "Max volume 100 dB: hold Mute + Volume + for 3 s"
+  max_volume_85: "Max volume 85 dB: hold Mute + Volume - for 3 s"
+  battery_led: "Battery on LED: Power, short press"
+  lightspeed_bluetooth: "LIGHTSPEED ↔ Bluetooth: hold Mute for 3 s"
+  bluetooth_pairing: "Bluetooth pairing: hold Power + Mute for 3 s"
+  power: "Power on/off: hold Power 1.5 s / 3 s"
+
+menu:
+  headset_commands: "Headset commands"
+  refresh_now: "Refresh now"
+  autostart: "Start with the session"
+  quit: "Quit"
+
+tray:
+  create_failed: "could not create the tray icon: %{error}"
+
+autostart:
+  home_unset: "HOME is not set"
+  comment: "Logitech G435 battery"
+  failed: "autostart: %{error}"
+
+cli:
+  usage: |-
+    g435-tray: tray icon showing the Logitech G435 (LIGHTSPEED) battery
+
+    Usage: g435-tray [options]
+      --once            read the battery once, print it and exit
+      --interval <min>  minutes between reads (default 15)
+      -h, --help        show this help
+
+    Automatic reads wait until the headset is not playing audio (at most 30
+    minutes), because every read stops audio and microphone for about 0.6 seconds.
+
+    Set G435_DEBUG=1 to print the HID traffic to stderr.
+  interval_error: "--interval requires a number of minutes > 0"
+  unknown_option: "unknown option: %{option}"

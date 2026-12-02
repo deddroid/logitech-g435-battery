@@ -3,6 +3,7 @@
 mod audio;
 mod autostart;
 mod device;
+mod i18n;
 mod icon;
 mod protocol;
 #[cfg(target_os = "linux")]
@@ -10,7 +11,10 @@ mod tray_linux;
 #[cfg(windows)]
 mod tray_windows;
 
+rust_i18n::i18n!("locales", fallback = "en");
+
 use device::{Reader, Reading};
+use rust_i18n::t;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
@@ -38,9 +42,9 @@ impl Status {
 
     pub fn text(&self) -> String {
         match self {
-            Status::Pending => "G435: lettura in corso…".into(),
-            Status::Ok(r) => format!("G435: {}% ({} mV)", r.percent, r.millivolts),
-            Status::Err(e) => format!("G435: {e}"),
+            Status::Pending => t!("status.pending").into(),
+            Status::Ok(r) => t!("status.ok", percent = r.percent, millivolts = r.millivolts).into(),
+            Status::Err(e) => t!("status.error", error = e).into(),
         }
     }
 }
@@ -57,7 +61,7 @@ pub fn poll_loop(refresh: Receiver<()>, interval: Duration, on_update: impl Fn(S
     let mut manual = true;
     loop {
         let wait = if !manual && due.elapsed() < MAX_DEFER && audio::headset_busy() {
-            device::debug(|| "audio in uso, lettura rimandata".into());
+            device::debug(|| "audio in use, reading deferred".into());
             BUSY_RECHECK
         } else {
             let status = match reader.read_battery() {
@@ -86,41 +90,25 @@ pub fn poll_loop(refresh: Receiver<()>, interval: Duration, on_update: impl Fn(S
 
 /// Headset-side functions from the G435 quick start guide. They are handled
 /// inside the headset and send nothing over USB, so the tray can only list them.
-pub const BUTTON_COMBOS: &[(&str, &str)] = &[
-    ("Mute microfono", "Mute, pressione breve"),
-    (
-        "Sidetone (senti la tua voce) on/off",
-        "Mute, doppia pressione",
-    ),
-    ("Livello sidetone", "Mute + Volume +/−"),
-    ("Volume max 100 dB", "tieni Mute + Volume + per 3 s"),
-    ("Volume max 85 dB", "tieni Mute + Volume − per 3 s"),
-    ("Batteria sul LED", "Power, pressione breve"),
-    ("LIGHTSPEED ↔ Bluetooth", "tieni Mute per 3 s"),
-    ("Abbinamento Bluetooth", "tieni Power + Mute per 3 s"),
-    ("Accendi / spegni", "tieni Power 1,5 s / 3 s"),
+const BUTTON_COMBO_KEYS: &[&str] = &[
+    "combos.mute_mic",
+    "combos.sidetone",
+    "combos.sidetone_level",
+    "combos.max_volume_100",
+    "combos.max_volume_85",
+    "combos.battery_led",
+    "combos.lightspeed_bluetooth",
+    "combos.bluetooth_pairing",
+    "combos.power",
 ];
 
 pub fn combo_labels() -> impl Iterator<Item = String> {
-    BUTTON_COMBOS
-        .iter()
-        .map(|(what, how)| format!("{what}: {how}"))
+    BUTTON_COMBO_KEYS.iter().copied().map(|key| t!(key).into())
 }
 
-const USAGE: &str = "\
-g435-tray: icona nella tray con la batteria della Logitech G435 (LIGHTSPEED)
-
-Uso: g435-tray [opzioni]
-  --once            legge la batteria una volta, la stampa ed esce
-  --interval <min>  minuti tra una lettura e l'altra (default 15)
-  -h, --help        mostra questo aiuto
-
-Le letture automatiche aspettano che la cuffia non stia riproducendo audio
-(al massimo 30 minuti), perché ogni lettura ferma audio e microfono per circa 0,6 secondi.
-
-Variabile G435_DEBUG=1 per stampare il traffico HID su stderr.";
-
 fn main() {
+    i18n::setup_locale();
+
     let mut once = false;
     let mut interval = Duration::from_secs(15 * 60);
     let mut args = std::env::args().skip(1);
@@ -129,13 +117,13 @@ fn main() {
             "--once" => once = true,
             "--interval" => match args.next().and_then(|v| v.parse::<u64>().ok()) {
                 Some(min) if min > 0 => interval = Duration::from_secs(min * 60),
-                _ => fail("--interval richiede un numero di minuti > 0"),
+                _ => fail(&t!("cli.interval_error")),
             },
             "-h" | "--help" => {
-                println!("{USAGE}");
+                println!("{}", t!("cli.usage"));
                 return;
             }
-            other => fail(&format!("opzione sconosciuta: {other}")),
+            other => fail(&t!("cli.unknown_option", option = other)),
         }
     }
 

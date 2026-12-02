@@ -10,6 +10,7 @@
 
 use crate::protocol::{self, CAT_OTA, CAT_WIRELESS};
 use hidapi::{HidApi, HidDevice};
+use rust_i18n::t;
 use std::fmt;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -37,10 +38,10 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Error::NotFound => write!(f, "dongle non trovato"),
-            Error::HeadsetOff => write!(f, "cuffia spenta o non collegata"),
-            Error::NoReply => write!(f, "nessuna risposta dalla cuffia"),
-            Error::Hid(e) => write!(f, "errore HID: {e}"),
+            Error::NotFound => write!(f, "{}", t!("errors.dongle_not_found")),
+            Error::HeadsetOff => write!(f, "{}", t!("errors.headset_off")),
+            Error::NoReply => write!(f, "{}", t!("errors.no_reply")),
+            Error::Hid(e) => write!(f, "{}", t!("errors.hid", error = e.to_string())),
         }
     }
 }

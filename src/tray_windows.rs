@@ -1,6 +1,7 @@
 //! Notification-area icon via `tray-icon`, driven by a plain Win32 message loop.
 
 use crate::{Status, autostart, combo_labels, icon, poll_loop};
+use rust_i18n::t;
 use std::sync::mpsc;
 use std::time::Duration;
 use std::{mem, ptr, thread};
@@ -26,14 +27,15 @@ pub fn run(interval: Duration) {
     });
 
     let info = MenuItem::new(Status::Pending.text(), false, None);
-    let refresh = MenuItem::new("Aggiorna ora", true, None);
-    let startup = CheckMenuItem::new("Avvio automatico", true, autostart::is_enabled(), None);
-    let quit = MenuItem::new("Esci", true, None);
+    let refresh = MenuItem::new(t!("menu.refresh_now"), true, None);
+    let startup = CheckMenuItem::new(t!("menu.autostart"), true, autostart::is_enabled(), None);
+    let quit = MenuItem::new(t!("menu.quit"), true, None);
     let combos: Vec<MenuItem> = combo_labels()
         .map(|label| MenuItem::new(label, false, None))
         .collect();
     let combo_refs: Vec<&dyn IsMenuItem> = combos.iter().map(|i| i as &dyn IsMenuItem).collect();
-    let combos_menu = Submenu::with_items("Comandi della cuffia", true, &combo_refs).expect("menu");
+    let combos_menu =
+        Submenu::with_items(t!("menu.headset_commands"), true, &combo_refs).expect("menu");
     let menu = Menu::new();
     menu.append_items(&[
         &info,
@@ -54,7 +56,7 @@ pub fn run(interval: Duration) {
         .build()
     {
         Ok(t) => t,
-        Err(e) => crate::fail(&format!("impossibile creare l'icona nella tray: {e}")),
+        Err(e) => crate::fail(&t!("tray.create_failed", error = e.to_string())),
     };
 
     // A thread timer wakes the loop regularly to pick up poller and menu events.
