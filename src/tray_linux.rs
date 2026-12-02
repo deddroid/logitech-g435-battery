@@ -4,6 +4,7 @@ use crate::{Status, autostart, combo_labels, icon, poll_loop};
 use ksni::blocking::TrayMethods;
 use ksni::menu::{CheckmarkItem, StandardItem, SubMenu};
 use ksni::{Category, Icon, MenuItem, ToolTip};
+use rust_i18n::t;
 use std::sync::mpsc::{self, Sender};
 use std::time::Duration;
 
@@ -63,7 +64,7 @@ impl ksni::Tray for G435Tray {
             .into(),
             MenuItem::Separator,
             SubMenu {
-                label: "Comandi della cuffia".into(),
+                label: t!("menu.headset_commands").into(),
                 icon_name: "audio-headset".into(),
                 submenu: combo_labels()
                     .map(|label| {
@@ -80,7 +81,7 @@ impl ksni::Tray for G435Tray {
             .into(),
             MenuItem::Separator,
             StandardItem {
-                label: "Aggiorna ora".into(),
+                label: t!("menu.refresh_now").into(),
                 icon_name: "view-refresh".into(),
                 activate: Box::new(|t: &mut Self| {
                     t.status = Status::Pending;
@@ -90,11 +91,14 @@ impl ksni::Tray for G435Tray {
             }
             .into(),
             CheckmarkItem {
-                label: "Avvio automatico".into(),
+                label: t!("menu.autostart").into(),
                 checked: autostart::is_enabled(),
                 activate: Box::new(|_: &mut Self| {
                     if let Err(e) = autostart::set_enabled(!autostart::is_enabled()) {
-                        eprintln!("g435-tray: avvio automatico: {e}");
+                        eprintln!(
+                            "g435-tray: {}",
+                            t!("autostart.failed", error = e.to_string())
+                        );
                     }
                 }),
                 ..Default::default()
@@ -102,7 +106,7 @@ impl ksni::Tray for G435Tray {
             .into(),
             MenuItem::Separator,
             StandardItem {
-                label: "Esci".into(),
+                label: t!("menu.quit").into(),
                 icon_name: "application-exit".into(),
                 activate: Box::new(|_: &mut Self| std::process::exit(0)),
                 ..Default::default()
@@ -129,7 +133,7 @@ pub fn run(interval: Duration) {
     };
     let handle = match tray.spawn() {
         Ok(h) => h,
-        Err(e) => crate::fail(&format!("impossibile creare l'icona nella tray: {e}")),
+        Err(e) => crate::fail(&t!("tray.create_failed", error = e.to_string())),
     };
     poll_loop(refresh_rx, interval, |status| {
         handle.update(|t| t.status = status);
