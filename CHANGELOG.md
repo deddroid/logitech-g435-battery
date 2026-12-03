@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Tray menu language, Italian or English, under *Lingua* / *Language*. The choice is saved and reused at the next start. With no saved choice the menu follows the locale (Italian when the locale is Italian or unset, English otherwise).
+
 ## [0.2.3] - 2026-11-13
 
 ### Fixed
