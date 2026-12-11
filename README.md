@@ -5,7 +5,7 @@
 A tray icon showing the battery level of the **Logitech G435** headset through its LIGHTSPEED dongle.
 Written in Rust, it runs on **Linux** (natively on KDE, on GNOME with the AppIndicator extension) and on **Windows**.
 
-- The icon shows the percentage and changes color with the level: green, orange (≤35%) or red (≤15%).
+- The icon shows the percentage and changes color with the level: green, orange (≤30%) or red (≤15%). The orange and red bands match the power-button LED: solid red is 15–30%, flashing red is below 15%.
 - The tooltip shows `G435: 94% (4140 mV)`.
 - Menu: refresh now, start at login, language (Italian or English), a cheat sheet of the headset button combinations, quit.
 - On Linux, makes the headset's Volume + button work (see [Headset buttons](#headset-buttons-linux)).
@@ -85,7 +85,7 @@ G435_DEBUG=1 g435-tray --once   dump the HID traffic
 
 ## Notes and limitations
 
-- **The percentage is an estimate** based on the Li-Po battery voltage (4.2 V = 100%, 3.4 V = 0%). While charging, the voltage rises and the estimate reads higher than the real charge.
+- **The percentage is an estimate** from the battery voltage. 4.2 V is still 100%. Below 4.0 V the curve is pulled down so it agrees with the power LED: a solid red LED at 3774 mV is about 24%, inside Logitech's 15–30% band, instead of the old table's 50%. While charging, the voltage rises and the estimate reads higher than the real charge.
 - On the `0acb` dongle every read puts the USB bridge in "bootloader" mode, and **audio and microphone stop for about 0.6 seconds**. This is a limit of the dongle firmware: no way to read the battery without the bootloader is known (measurements in [docs/PROTOCOL.md](docs/PROTOCOL.md)). That's why the program reads only every 15 minutes and, on Linux, waits for the audio to stop. It checks `/proc/asound/cardN/pcm*/sub*/status` of the G435's USB sound card; PipeWire closes the device a few seconds after playback ends. This check is not implemented on Windows yet.
 - The battery command only reaches the headset when the dongle is in *remote mode* 1. If it isn't, the program sets it (the same value the official pairing tool uses).
 - If the dongle stops answering (it acknowledges commands but returns no data), unplug it and plug it back in.

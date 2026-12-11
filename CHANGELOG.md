@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Battery percentage below 4.0 V is lower, so it follows the power LED. A solid red LED (Logitech's 15–30% band) at 3774 mV now reads about 24% instead of 50%. The tray icon turns orange at 30% or below and red at 15% or below, the same bands as that LED.
+
 ### Added
 - Tray menu language, Italian or English, under *Lingua* / *Language*. The choice is saved and reused at the next start. With no saved choice the menu follows the locale (Italian when the locale is Italian or unset, English otherwise).
 
