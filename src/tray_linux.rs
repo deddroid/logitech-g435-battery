@@ -1,6 +1,6 @@
 //! StatusNotifierItem tray (KDE natively; GNOME needs the AppIndicator extension).
 
-use crate::{Status, autostart, combo_labels, icon, poll_loop};
+use crate::{Status, autostart, combo_labels, i18n, icon, poll_loop};
 use ksni::blocking::TrayMethods;
 use ksni::menu::{CheckmarkItem, StandardItem, SubMenu};
 use ksni::{Category, Icon, MenuItem, ToolTip};
@@ -63,7 +63,7 @@ impl ksni::Tray for G435Tray {
             .into(),
             MenuItem::Separator,
             SubMenu {
-                label: "Comandi della cuffia".into(),
+                label: i18n::headset_buttons().into(),
                 icon_name: "audio-headset".into(),
                 submenu: combo_labels()
                     .map(|label| {
@@ -80,7 +80,7 @@ impl ksni::Tray for G435Tray {
             .into(),
             MenuItem::Separator,
             StandardItem {
-                label: "Aggiorna ora".into(),
+                label: i18n::refresh_now().into(),
                 icon_name: "view-refresh".into(),
                 activate: Box::new(|t: &mut Self| {
                     t.status = Status::Pending;
@@ -90,19 +90,40 @@ impl ksni::Tray for G435Tray {
             }
             .into(),
             CheckmarkItem {
-                label: "Avvio automatico".into(),
+                label: i18n::start_at_login().into(),
                 checked: autostart::is_enabled(),
                 activate: Box::new(|_: &mut Self| {
                     if let Err(e) = autostart::set_enabled(!autostart::is_enabled()) {
-                        eprintln!("g435-tray: avvio automatico: {e}");
+                        eprintln!("g435-tray: {}: {e}", i18n::autostart_failed());
                     }
                 }),
                 ..Default::default()
             }
             .into(),
+            SubMenu {
+                label: i18n::language().into(),
+                submenu: vec![
+                    CheckmarkItem {
+                        label: i18n::italian().into(),
+                        checked: i18n::get() == i18n::Lang::It,
+                        activate: Box::new(|_: &mut Self| i18n::set(i18n::Lang::It)),
+                        ..Default::default()
+                    }
+                    .into(),
+                    CheckmarkItem {
+                        label: i18n::english().into(),
+                        checked: i18n::get() == i18n::Lang::En,
+                        activate: Box::new(|_: &mut Self| i18n::set(i18n::Lang::En)),
+                        ..Default::default()
+                    }
+                    .into(),
+                ],
+                ..Default::default()
+            }
+            .into(),
             MenuItem::Separator,
             StandardItem {
-                label: "Esci".into(),
+                label: i18n::quit().into(),
                 icon_name: "application-exit".into(),
                 activate: Box::new(|_: &mut Self| std::process::exit(0)),
                 ..Default::default()
@@ -129,7 +150,7 @@ pub fn run(interval: Duration) {
     };
     let handle = match tray.spawn() {
         Ok(h) => h,
-        Err(e) => crate::fail(&format!("impossibile creare l'icona nella tray: {e}")),
+        Err(e) => crate::fail(&format!("{}: {e}", i18n::tray_failed())),
     };
     poll_loop(refresh_rx, interval, |status| {
         handle.update(|t| t.status = status);

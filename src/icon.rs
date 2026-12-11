@@ -45,7 +45,7 @@ pub fn render(size: usize, percent: Option<u8>) -> Vec<u8> {
     let fill = match percent {
         None => [110, 110, 110, 255],
         Some(p) if p <= 15 => [220, 50, 50, 255],
-        Some(p) if p <= 35 => [235, 150, 30, 255],
+        Some(p) if p <= 30 => [235, 150, 30, 255],
         Some(_) => [60, 180, 75, 255],
     };
 

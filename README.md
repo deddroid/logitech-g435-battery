@@ -5,9 +5,9 @@
 A tray icon showing the battery level of the **Logitech G435** headset through its LIGHTSPEED dongle.
 Written in Rust, it runs on **Linux** (natively on KDE, on GNOME with the AppIndicator extension) and on **Windows**.
 
-- The icon shows the percentage and changes color with the level: green, orange (≤35%) or red (≤15%).
+- The icon shows the percentage and changes color with the level: green, orange (≤30%) or red (≤15%). The orange and red bands match the power-button LED: solid red is 15–30%, flashing red is below 15%.
 - The tooltip shows `G435: 94% (4140 mV)`.
-- Menu: refresh now, start at login, a cheat sheet of the headset button combinations, quit.
+- Menu: refresh now, start at login, language (Italian or English), a cheat sheet of the headset button combinations, quit.
 - On Linux, makes the headset's Volume + button work (see [Headset buttons](#headset-buttons-linux)).
 - Reads the battery every 15 minutes and retries every minute after an error.
 - On Linux, scheduled reads wait until the headset is not playing audio, for at most 30 minutes, and the icon keeps showing the last value in the meantime. The first read at startup and a manual refresh happen right away. A game or browser with an open audio stream counts as "playing" even when silent.
@@ -15,7 +15,7 @@ Written in Rust, it runs on **Linux** (natively on KDE, on GNOME with the AppInd
 
 ![KDE tray icon with the tooltip "G435: 92% (4122 mV)"](docs/screenshot.png)
 
-> Unofficial project, not affiliated with Logitech. The user interface is currently in Italian.
+> Unofficial project, not affiliated with Logitech. The tray menu is in English or Italian: *Language* in the menu, remembered for the next start. With no saved choice it follows the locale, and stays Italian when the locale is Italian or unset.
 
 ## Supported dongles
 
@@ -85,7 +85,7 @@ G435_DEBUG=1 g435-tray --once   dump the HID traffic
 
 ## Notes and limitations
 
-- **The percentage is an estimate** based on the Li-Po battery voltage (4.2 V = 100%, 3.4 V = 0%). While charging, the voltage rises and the estimate reads higher than the real charge.
+- **The percentage is an estimate** from the battery voltage. 4.2 V is still 100%. Below 4.0 V the curve is pulled down so it agrees with the power LED: a solid red LED at 3774 mV is about 24%, inside Logitech's 15–30% band, instead of the old table's 50%. While charging, the voltage rises and the estimate reads higher than the real charge.
 - On the `0acb` dongle every read puts the USB bridge in "bootloader" mode, and **audio and microphone stop for about 0.6 seconds**. This is a limit of the dongle firmware: no way to read the battery without the bootloader is known (measurements in [docs/PROTOCOL.md](docs/PROTOCOL.md)). That's why the program reads only every 15 minutes and, on Linux, waits for the audio to stop. It checks `/proc/asound/cardN/pcm*/sub*/status` of the G435's USB sound card; PipeWire closes the device a few seconds after playback ends. This check is not implemented on Windows yet.
 - The battery command only reaches the headset when the dongle is in *remote mode* 1. If it isn't, the program sets it (the same value the official pairing tool uses).
 - If the dongle stops answering (it acknowledges commands but returns no data), unplug it and plug it back in.
@@ -103,7 +103,7 @@ Tested with input event captures and a raw `usbmon` trace of the dongle:
 
 - **Volume + does nothing (double beep)**: the dongle drops it while its hardware volume is at the maximum, as if the PC were already at 100%. PipeWire always leaves that control at 100% and scales in software. The tray app keeps it one step below the maximum (174/175, an inaudible −0.4 dB), so Volume + works. Manually: `amixer -c <card> cset name='G435 Wireless Gaming Headset Playback Volum' 174`.
 - **Volume keys ignored on KDE Plasma**: KDE lists the dongle's "Consumer Control" device as a mouse in *System Settings → Mouse & Touchpad*; if it gets disabled there, the volume keys stop working. Re-enable it there, or set `Enabled=true` in the `[Libinput][1133][2763][Logitech G series G435 Wireless Gaming Headset Consumer Control]` section of `~/.config/kcminputrc`.
-- The headset has no play button, no ANC and no transparency mode; the closest thing is sidetone, which plays your own voice back through the microphone. Sidetone, the 85/100 dB volume limit and LIGHTSPEED/Bluetooth switching are only available through button combinations: the tray menu lists them under *Comandi della cuffia*.
+- The headset has no play button, no ANC and no transparency mode; the closest thing is sidetone, which plays your own voice back through the microphone. Sidetone, the 85/100 dB volume limit and LIGHTSPEED/Bluetooth switching are only available through button combinations: the tray menu lists them under *Headset buttons* (*Comandi della cuffia* when the menu is in Italian).
 
 ## How it works (protocol)
 

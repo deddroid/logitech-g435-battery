@@ -5,9 +5,9 @@
 Icona nella tray con la batteria della cuffia **Logitech G435** tramite il dongle LIGHTSPEED.
 È scritta in Rust e gira su **Linux** (KDE in modo nativo, GNOME con l'estensione AppIndicator) e su **Windows**.
 
-- L'icona mostra la percentuale ed è colorata in base al livello: verde, arancione (≤35%) o rosso (≤15%).
+- L'icona mostra la percentuale ed è colorata in base al livello: verde, arancione (≤30%) o rosso (≤15%). Arancione e rosso seguono il LED del tasto Power: rosso fisso è 15–30%, rosso lampeggiante è sotto il 15%.
 - Il tooltip mostra `G435: 94% (4140 mV)`.
-- Menu: *Aggiorna ora*, *Avvio automatico*, un promemoria delle combinazioni di tasti della cuffia, *Esci*.
+- Menu: *Aggiorna ora*, *Avvio automatico*, *Lingua* (Italiano o English), un promemoria delle combinazioni di tasti della cuffia, *Esci*.
 - Su Linux fa funzionare il tasto Volume + della cuffia (vedi [Tasti della cuffia](#tasti-della-cuffia-linux)).
 - Legge la batteria ogni 15 minuti e, in caso di errore, riprova ogni minuto.
 - Su Linux le letture automatiche aspettano che la cuffia non stia riproducendo audio, per al massimo 30 minuti; nel frattempo l'icona mostra l'ultimo valore letto. La prima lettura all'avvio e *Aggiorna ora* leggono subito. Un gioco o un browser con l'audio aperto contano come "in uso" anche quando sono in silenzio.
@@ -15,7 +15,7 @@ Icona nella tray con la batteria della cuffia **Logitech G435** tramite il dongl
 
 ![Icona nella tray di KDE con il tooltip "G435: 92% (4122 mV)"](docs/screenshot.png)
 
-> Progetto non ufficiale e non affiliato a Logitech.
+> Progetto non ufficiale e non affiliato a Logitech. Il menu è in italiano o in inglese: *Lingua*, e la scelta resta al riavvio. Senza una scelta salvata segue la lingua di sistema; se è italiana o assente resta l'italiano.
 
 ## Dongle supportati
 
@@ -85,7 +85,7 @@ G435_DEBUG=1 g435-tray --once   mostra il traffico HID
 
 ## Note e limiti
 
-- **La percentuale è una stima** ricavata dalla tensione della batteria Li-Po (4,2 V = 100%, 3,4 V = 0%). Durante la ricarica la tensione sale e la stima risulta più alta del reale.
+- **La percentuale è una stima** ricavata dalla tensione. 4,2 V resta 100%. Sotto i 4,0 V la curva è più bassa, per seguire il LED del tasto Power: un LED rosso fisso a 3774 mV vale circa il 24%, dentro la fascia Logitech 15–30%, invece del 50% della tabella precedente. Durante la ricarica la tensione sale e la stima risulta più alta del reale.
 - Sul `0acb` ogni lettura mette il bridge USB in modalità "bootloader" e **audio e microfono si fermano per circa 0,6 secondi**. È un limite del firmware del dongle: non si conosce un modo di leggere la batteria senza il bootloader (misure in [docs/PROTOCOL.md](docs/PROTOCOL.md)). Per questo il programma legge solo ogni 15 minuti e, su Linux, aspetta che l'audio sia fermo: controlla `/proc/asound/cardN/pcm*/sub*/status` della scheda USB della G435, e PipeWire chiude il dispositivo pochi secondi dopo la fine della riproduzione. Su Windows questo controllo non è ancora implementato.
 - Il comando di batteria raggiunge la cuffia solo se il dongle è in *remote mode* 1. Se non lo è, il programma lo imposta (è lo stesso valore che usa il tool ufficiale di pairing).
 - Se il dongle smette di rispondere (risponde agli ACK ma non restituisce dati), basta staccarlo e riattaccarlo.

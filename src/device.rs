@@ -37,10 +37,10 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Error::NotFound => write!(f, "dongle non trovato"),
-            Error::HeadsetOff => write!(f, "cuffia spenta o non collegata"),
-            Error::NoReply => write!(f, "nessuna risposta dalla cuffia"),
-            Error::Hid(e) => write!(f, "errore HID: {e}"),
+            Error::NotFound => write!(f, "{}", crate::i18n::dongle_not_found()),
+            Error::HeadsetOff => write!(f, "{}", crate::i18n::headset_off()),
+            Error::NoReply => write!(f, "{}", crate::i18n::no_reply()),
+            Error::Hid(e) => write!(f, "{}: {e}", crate::i18n::hid_error()),
         }
     }
 }

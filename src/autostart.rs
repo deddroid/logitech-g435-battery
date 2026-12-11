@@ -18,7 +18,7 @@ mod imp {
     }
 
     pub fn set_enabled(enabled: bool) -> io::Result<()> {
-        let path = entry_path().ok_or_else(|| io::Error::other("HOME non impostata"))?;
+        let path = entry_path().ok_or_else(|| io::Error::other(crate::i18n::home_unset()))?;
         if !enabled {
             return match fs::remove_file(&path) {
                 Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
@@ -31,8 +31,9 @@ mod imp {
             &path,
             format!(
                 "[Desktop Entry]\nType=Application\nName=G435 Tray\n\
-                 Comment=Batteria Logitech G435\nExec=\"{}\"\nIcon=audio-headset\n\
+                 Comment={}\nExec=\"{}\"\nIcon=audio-headset\n\
                  X-GNOME-Autostart-enabled=true\n",
+                crate::i18n::autostart_comment(),
                 exe.display()
             ),
         )
@@ -118,3 +119,10 @@ mod imp {
 }
 
 pub use imp::{is_enabled, set_enabled};
+
+/// Rewrite the autostart entry so its comment matches the current language.
+pub fn sync_comment() {
+    if is_enabled() {
+        let _ = set_enabled(true);
+    }
+}

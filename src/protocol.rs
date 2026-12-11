@@ -80,24 +80,28 @@ pub fn parse_remote_value(buf: &[u8], cmd: u8) -> Option<u8> {
         .map(|w| w[3])
 }
 
-/// Approximate state of charge from a resting Li-Po voltage.
+/// Approximate state of charge from the headset voltage.
+///
+/// The dongle reports millivolts, not the percentage behind the power LED.
+/// Above 4.0 V this stays on the old Li-Po table (a full cell still reads
+/// full). Below that it is pulled down so a solid-red LED — Logitech's
+/// 15–30% band — agrees with the tray: on this headset 3774 mV was solid
+/// red while the old table said 50%.
 pub fn millivolts_to_percent(mv: u16) -> u8 {
-    const CURVE: [(u16, u8); 16] = [
+    const CURVE: [(u16, u8); 14] = [
         (4200, 100),
         (4150, 95),
         (4100, 90),
         (4050, 85),
         (4000, 80),
-        (3950, 75),
-        (3900, 70),
-        (3850, 62),
-        (3800, 55),
-        (3750, 45),
-        (3700, 35),
-        (3650, 25),
-        (3600, 15),
-        (3550, 10),
-        (3500, 5),
+        (3950, 68),
+        (3900, 52),
+        (3850, 40),
+        (3820, 30),
+        (3760, 22),
+        (3700, 15),
+        (3650, 10),
+        (3550, 5),
         (3400, 0),
     ];
     if mv >= CURVE[0].0 {
@@ -163,7 +167,10 @@ mod tests {
     fn percent_curve() {
         assert_eq!(millivolts_to_percent(4300), 100);
         assert_eq!(millivolts_to_percent(4146), 95);
-        assert_eq!(millivolts_to_percent(3725), 40);
+        // 3774 mV was a solid red power LED (Logitech: 15–30%) on this headset.
+        assert_eq!(millivolts_to_percent(3774), 24);
+        assert!((15..=30).contains(&millivolts_to_percent(3754)));
+        assert!((15..=30).contains(&millivolts_to_percent(3794)));
         assert_eq!(millivolts_to_percent(3300), 0);
     }
 }
