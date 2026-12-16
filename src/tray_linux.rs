@@ -1,6 +1,6 @@
 //! StatusNotifierItem tray (KDE natively; GNOME needs the AppIndicator extension).
 
-use crate::{Status, autostart, combo_labels, icon, poll_loop};
+use crate::{Status, about, autostart, combo_labels, icon, poll_loop};
 use ksni::blocking::TrayMethods;
 use ksni::menu::{CheckmarkItem, StandardItem, SubMenu};
 use ksni::{Category, Icon, MenuItem, ToolTip};
@@ -101,6 +101,32 @@ impl ksni::Tray for G435Tray {
             }
             .into(),
             MenuItem::Separator,
+            SubMenu {
+                label: "Informazioni".into(),
+                icon_name: "help-about".into(),
+                submenu: vec![
+                    StandardItem {
+                        label: about::TITLE.into(),
+                        enabled: false,
+                        ..Default::default()
+                    }
+                    .into(),
+                    StandardItem {
+                        label: "Pagina GitHub".into(),
+                        activate: Box::new(|_: &mut Self| about::open_url(about::REPOSITORY)),
+                        ..Default::default()
+                    }
+                    .into(),
+                    StandardItem {
+                        label: "Segnala un problema".into(),
+                        activate: Box::new(|_: &mut Self| about::open_url(about::NEW_ISSUE)),
+                        ..Default::default()
+                    }
+                    .into(),
+                ],
+                ..Default::default()
+            }
+            .into(),
             StandardItem {
                 label: "Esci".into(),
                 icon_name: "application-exit".into(),

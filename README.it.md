@@ -7,7 +7,7 @@ Icona nella tray con la batteria della cuffia **Logitech G435** tramite il dongl
 
 - L'icona mostra la percentuale ed è colorata in base al livello: verde, arancione (≤35%) o rosso (≤15%).
 - Il tooltip mostra `G435: 94% (4140 mV)`.
-- Menu: *Aggiorna ora*, *Avvio automatico*, un promemoria delle combinazioni di tasti della cuffia, *Esci*.
+- Menu: *Aggiorna ora*, *Avvio automatico*, un promemoria delle combinazioni di tasti della cuffia, *Informazioni* (versione, pagina GitHub, segnalazione di un problema), *Esci*.
 - Su Linux fa funzionare il tasto Volume + della cuffia (vedi [Tasti della cuffia](#tasti-della-cuffia-linux)).
 - Legge la batteria ogni 15 minuti e, in caso di errore, riprova ogni minuto.
 - Su Linux le letture automatiche aspettano che la cuffia non stia riproducendo audio, per al massimo 30 minuti; nel frattempo l'icona mostra l'ultimo valore letto. La prima lettura all'avvio e *Aggiorna ora* leggono subito. Un gioco o un browser con l'audio aperto contano come "in uso" anche quando sono in silenzio.

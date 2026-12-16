@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- "Informazioni" (About) submenu in the tray menu, just above "Esci": name and version, a link to the GitHub page and a link to report an issue.
+
 ## [0.2.3] - 2026-11-13
 
 ### Fixed
