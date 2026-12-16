@@ -1,6 +1,6 @@
 //! Notification-area icon via `tray-icon`, driven by a plain Win32 message loop.
 
-use crate::{Status, autostart, combo_labels, icon, poll_loop};
+use crate::{Status, about, autostart, combo_labels, icon, poll_loop};
 use std::sync::mpsc;
 use std::time::Duration;
 use std::{mem, ptr, thread};
@@ -34,6 +34,12 @@ pub fn run(interval: Duration) {
         .collect();
     let combo_refs: Vec<&dyn IsMenuItem> = combos.iter().map(|i| i as &dyn IsMenuItem).collect();
     let combos_menu = Submenu::with_items("Comandi della cuffia", true, &combo_refs).expect("menu");
+    let about_title = MenuItem::new(about::TITLE, false, None);
+    let github = MenuItem::new("Pagina GitHub", true, None);
+    let new_issue = MenuItem::new("Segnala un problema", true, None);
+    let about_menu =
+        Submenu::with_items("Informazioni", true, &[&about_title, &github, &new_issue])
+            .expect("menu");
     let menu = Menu::new();
     menu.append_items(&[
         &info,
@@ -43,6 +49,7 @@ pub fn run(interval: Duration) {
         &refresh,
         &startup,
         &PredefinedMenuItem::separator(),
+        &about_menu,
         &quit,
     ])
     .expect("menu");
@@ -79,6 +86,10 @@ pub fn run(interval: Duration) {
                 if autostart::set_enabled(startup.is_checked()).is_err() {
                     startup.set_checked(autostart::is_enabled());
                 }
+            } else if event.id == *github.id() {
+                about::open_url(about::REPOSITORY);
+            } else if event.id == *new_issue.id() {
+                about::open_url(about::NEW_ISSUE);
             } else if event.id == *quit.id() {
                 return;
             }

@@ -7,7 +7,7 @@ Written in Rust, it runs on **Linux** (natively on KDE, on GNOME with the AppInd
 
 - The icon shows the percentage and changes color with the level: green, orange (≤35%) or red (≤15%).
 - The tooltip shows `G435: 94% (4140 mV)`.
-- Menu: refresh now, start at login, a cheat sheet of the headset button combinations, quit.
+- Menu: refresh now, start at login, a cheat sheet of the headset button combinations, about (version, GitHub page, report an issue), quit.
 - On Linux, makes the headset's Volume + button work (see [Headset buttons](#headset-buttons-linux)).
 - Reads the battery every 15 minutes and retries every minute after an error.
 - On Linux, scheduled reads wait until the headset is not playing audio, for at most 30 minutes, and the icon keeps showing the last value in the meantime. The first read at startup and a manual refresh happen right away. A game or browser with an open audio stream counts as "playing" even when silent.
